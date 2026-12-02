@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Task List</title>
+	<style>
+		* { box-sizing: border-box; }
+		body { margin: 0; min-height: 100vh; display: grid; place-items: start center; padding: 64px 20px; background: #f4f6fb; color: #1e293b; font-family: system-ui, sans-serif; }
+		main { width: min(100%, 520px); padding: 32px; border-radius: 16px; background: white; box-shadow: 0 12px 40px rgba(15, 23, 42, .08); }
+		h1 { margin: 0; font-size: 1.8rem; }
+		.subtitle { margin: 8px 0 24px; color: #64748b; }
+		form { display: flex; gap: 10px; }
+		input[type="text"] { min-width: 0; flex: 1; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
+		button { padding: 12px 16px; border: 0; border-radius: 8px; background: #4f46e5; color: white; font: inherit; font-weight: 600; cursor: pointer; }
+		button:hover { background: #4338ca; }
+		input:focus-visible, button:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+		.list-heading { display: flex; align-items: baseline; justify-content: space-between; margin-top: 30px; }
+		h2 { margin: 0; font-size: 1rem; }
+		#count { color: #64748b; font-size: .875rem; }
+		ul { list-style: none; padding: 0; margin: 12px 0 0; }
+		li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #e2e8f0; }
+		li input { width: 18px; height: 18px; accent-color: #4f46e5; }
+		li span { flex: 1; overflow-wrap: anywhere; }
+		li.completed span { color: #94a3b8; text-decoration: line-through; }
+		.delete { padding: 6px 8px; background: transparent; color: #64748b; font-size: .875rem; }
+		.delete:hover { background: #f1f5f9; color: #b91c1c; }
+		#empty { padding: 20px 0 4px; color: #94a3b8; text-align: center; }
+	</style>
+</head>
+<body>
+	<main>
+		<h1>Task List</h1>
+		<p class="subtitle">Keep track of what you need to do.</p>
+		<form id="task-form">
+			<input id="task-input" type="text" placeholder="Add a new task..." aria-label="New task" required>
+			<button type="submit">Add task</button>
+		</form>
+		<div class="list-heading">
+			<h2>Your tasks</h2>
+			<span id="count" aria-live="polite"></span>
+		</div>
+		<ul id="task-list" aria-label="Tasks"></ul>
+		<p id="empty">No tasks yet. Add one above!</p>
+	</main>
+	<script>
+		const form = document.getElementById('task-form');
+		const input = document.getElementById('task-input');
+		const list = document.getElementById('task-list');
+		const count = document.getElementById('count');
+		const empty = document.getElementById('empty');
+		let tasks = [];
+
+		function render() {
+			list.replaceChildren();
+			tasks.forEach((task, index) => {
+				const item = document.createElement('li');
+				item.classList.toggle('completed', task.completed);
+				const checkbox = document.createElement('input');
+				checkbox.type = 'checkbox';
+				checkbox.checked = task.completed;
+				checkbox.setAttribute('aria-label', `Mark ${task.text} as completed`);
+				checkbox.addEventListener('change', () => {
+					task.completed = checkbox.checked;
+					render();
+				});
+				const text = document.createElement('span');
+				text.textContent = task.text;
+				const remove = document.createElement('button');
+				remove.type = 'button';
+				remove.className = 'delete';
+				remove.textContent = 'Delete';
+				remove.setAttribute('aria-label', `Delete ${task.text}`);
+				remove.addEventListener('click', () => {
+					tasks.splice(index, 1);
+					render();
+				});
+				item.append(checkbox, text, remove);
+				list.append(item);
+			});
+			count.textContent = `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`;
+			empty.hidden = tasks.length > 0;
+		}
+
+		form.addEventListener('submit', event => {
+			event.preventDefault();
+			const text = input.value.trim();
+			if (!text) return;
+			tasks.push({ text, completed: false });
+			input.value = '';
+			render();
+			input.focus();
+		});
+		render();
+	</script>
+</body>
+</html>

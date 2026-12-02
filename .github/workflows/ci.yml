@@ -1,4 +1,6 @@
 name: CI
+permissions:
+  contents: write
 
 on:
   push:
@@ -16,3 +18,9 @@ jobs:
           node-version: '22'
       - run: npm install
       - run: node -e "require('./package.json'); console.log('App package verified')"
+
+      - name: Deploy Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./frontend
